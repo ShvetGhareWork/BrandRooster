@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight, CheckCircle2, Zap } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getAuthSession } from "@/lib/api";
 import { Card, DataTable, PageHeader, type Column } from "@/components/SharedUI";
 import type { ConflictItem } from "@/lib/types";
 
 export default function DashboardPage() {
+  const session = getAuthSession();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["dashboard", 2026, 12],
+    queryKey: ["dashboard", 2026, 12, session?.email],
     queryFn: () => api.getDashboard(2026, 12),
+    enabled: !!session,
   });
 
   const conflictCols: Column<ConflictItem>[] = [
