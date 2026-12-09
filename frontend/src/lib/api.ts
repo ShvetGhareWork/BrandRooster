@@ -49,8 +49,8 @@ export function clearAuthSession() {
   sessionStorage.removeItem(USER_KEY);
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const session = getAuthSession();
+async function request<T>(path: string, options?: RequestInit, skipAuth = false): Promise<T> {
+  const session = skipAuth ? null : getAuthSession();
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
@@ -59,6 +59,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...(options?.headers || {}),
     },
   });
+  if (res.status === 401 && !skipAuth) {
+    clearAuthSession();
+  }
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -75,10 +78,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   loginDemo: async (email: string, role: string): Promise<AuthSession> => {
-    const res = await request<{ accessToken: string; email: string; roles: string[] }>("/auth/token", {
-      method: "POST",
-      body: JSON.stringify({ email, role }),
-    });
+    clearAuthSession();
+    const res = await request<{ accessToken: string; email: string; roles: string[] }>(
+      "/auth/token",
+      {
+        method: "POST",
+        body: JSON.stringify({ email, role }),
+      },
+      true
+    );
     if (typeof window !== "undefined") {
       sessionStorage.setItem(TOKEN_KEY, res.accessToken);
       sessionStorage.setItem(USER_KEY, JSON.stringify({ email: res.email, roles: res.roles }));
