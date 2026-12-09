@@ -1,0 +1,12 @@
+package com.rooster.engine.model;
+
+public enum ConflictType {
+    COVERAGE_GAP,
+    NO_ONE_AVAILABLE,
+    SINGLE_RESOURCE_UNAVAILABLE,
+    OVERLAP,
+    WEEKLY_OFF_MISSING,
+    MULTI_BRAND_GAP,
+    PREFERRED_OFF_NOT_HONOURED,
+    UNFAIR_DISTRIBUTION
+}
