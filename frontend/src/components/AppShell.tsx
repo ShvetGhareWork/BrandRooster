@@ -55,11 +55,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const existing = getAuthSession();
-    setSession(existing);
-    if (!existing) {
-      setAuthModalOpen(true);
+    if (existing) {
+      setSession(existing);
+      return;
     }
-  }, []);
+    api.loginDemo("manager@roosterops.io", "OPS_MANAGER")
+      .then((s) => {
+        setSession(s);
+        setAuthModalOpen(false);
+        queryClient.invalidateQueries();
+      })
+      .catch(() => {
+        // Allow user to sign in manually or skip
+        setAuthModalOpen(true);
+      });
+  }, [queryClient]);
 
   const { data: dashboard } = useQuery({
     queryKey: ["dashboard", 2026, 12, session?.email],
@@ -256,14 +266,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {authError}
                 </div>
               )}
-              <button
-                type="button"
-                disabled={signingIn}
-                onClick={handleLogin}
-                className="w-full py-2 rounded-sm bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-hover disabled:opacity-50"
-              >
-                {signingIn ? "Signing in..." : "Continue"}
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(false)}
+                  className="flex-1 py-2 rounded-sm border border-border text-[14px] font-medium hover:bg-surface-muted"
+                >
+                  Skip
+                </button>
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={handleLogin}
+                  className="flex-1 py-2 rounded-sm bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-hover disabled:opacity-50"
+                >
+                  {signingIn ? "Signing in..." : "Continue"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
