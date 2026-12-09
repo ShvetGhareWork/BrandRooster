@@ -19,7 +19,8 @@ import type {
   WeeklyOffRule,
 } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+const rawBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api").replace(/\/+$/, "");
+const API_BASE = rawBase.endsWith("/api") ? rawBase : `${rawBase}/api`;
 const TOKEN_KEY = "rooster_access_token";
 const USER_KEY = "rooster_auth_user";
 
