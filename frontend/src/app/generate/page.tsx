@@ -30,7 +30,8 @@ export default function GenerateRosterPage() {
         subtitle="Run the 6-step deterministic scheduling engine using current brands, processes, holidays, and approved leaves."
       />
 
-      <Card className="p-6 max-w-[560px]">
+      <div data-tour="generate-card" className="max-w-[560px]">
+      <Card className="p-6">
         <div className="grid grid-cols-2 gap-4 mb-5">
           <div>
             <label className="block text-[13px] font-medium mb-1">Year</label>
@@ -105,6 +106,7 @@ export default function GenerateRosterPage() {
           </div>
         )}
       </Card>
+      </div>
     </div>
   );
 }

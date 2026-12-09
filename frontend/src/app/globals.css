@@ -33,3 +33,70 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Calm Ledger Driver.js Popover Overrides */
+.driver-popover.calm-ledger-popover {
+  background-color: #FFFFFF;
+  color: #1F2933;
+  border: 1px solid #E3E0D8;
+  border-radius: 8px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  box-shadow: 0 6px 18px rgba(31, 41, 51, 0.1);
+  padding: 16px 18px;
+  max-width: 360px;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1F2933;
+  line-height: 1.35;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-description {
+  font-size: 13px;
+  color: #6B7280;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-progress-text {
+  font-size: 12px;
+  color: #6B7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-next-btn {
+  background-color: #0F766E;
+  color: #FFFFFF;
+  border: 1px solid #0F766E;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  text-shadow: none;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-next-btn:hover {
+  background-color: #115E59;
+  border-color: #115E59;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-prev-btn {
+  background-color: #FFFFFF;
+  color: #1F2933;
+  border: 1px solid #E3E0D8;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  text-shadow: none;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-prev-btn:hover {
+  background-color: #F6F5F1;
+}
+
+.driver-popover.calm-ledger-popover .driver-popover-close-btn {
+  color: #6B7280;
+}

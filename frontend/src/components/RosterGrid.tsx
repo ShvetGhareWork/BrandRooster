@@ -222,7 +222,7 @@ export function RosterGrid({
   };
 
   return (
-    <div className="relative">
+    <div data-tour="roster-grid" className="relative">
       <div className="bg-surface border border-border rounded-[8px] overflow-hidden">
         <div className="overflow-x-auto max-h-[68vh]">
           <table className="w-full border-collapse text-[14px]">

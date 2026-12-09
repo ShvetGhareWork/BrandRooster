@@ -125,6 +125,7 @@ export default function ConflictsPage() {
       {isLoading ? (
         <div className="text-[14px] text-on-surface-muted">Loading conflicts...</div>
       ) : (
+        <div data-tour="conflicts-table">
         <DataTable
           columns={columns}
           data={filtered}
@@ -132,6 +133,7 @@ export default function ConflictsPage() {
           onRowClick={(c) => setSelected(c)}
           emptyMessage="No conflicts match this filter."
         />
+        </div>
       )}
 
       <SidePanel

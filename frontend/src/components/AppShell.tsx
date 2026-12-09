@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -10,6 +10,7 @@ import {
   Building2,
   CalendarRange,
   ClipboardList,
+  Compass,
   GitBranch,
   LayoutDashboard,
   Link2,
@@ -21,6 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import { api, clearAuthSession, getAuthSession, type AuthSession } from "@/lib/api";
+import { DemoTour, startGuidedTour } from "@/components/DemoTour";
 
 const MAIN_NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -42,6 +44,7 @@ const SETUP_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -160,6 +163,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="px-2 pt-4 border-t border-white/10 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => startGuidedTour(router, pathname)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-sm border border-white/15 bg-sidebar-active/60 text-on-sidebar text-[13px] font-medium hover:bg-sidebar-active transition-colors"
+          >
+            <Compass className="w-4 h-4 shrink-0" />
+            <span>Start Guided Tour</span>
+          </button>
           <div className="text-[12px] text-sidebar-muted">
             Demo Period: <span className="text-on-sidebar font-medium tabular-nums">Dec 2026</span>
           </div>
@@ -195,7 +206,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 p-6 overflow-x-hidden">{children}</main>
+      <main className="flex-1 min-w-0 p-6 overflow-x-hidden">
+        <DemoTour isAuthenticated={!!session} />
+        {children}
+      </main>
 
       {authModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

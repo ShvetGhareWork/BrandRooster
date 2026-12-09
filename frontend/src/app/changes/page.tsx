@@ -103,7 +103,7 @@ export default function ChangesPage() {
         subtitle="Preview coverage impact for new leave, comp-off, or weekly-off changes before applying to affected dates only."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div data-tour="changes-preview" className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <Card className="p-5 space-y-4">
           <h2 className="text-[16px] font-semibold text-on-surface">
             Propose Schedule Change

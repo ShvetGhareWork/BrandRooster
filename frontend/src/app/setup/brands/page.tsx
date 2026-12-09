@@ -76,7 +76,9 @@ export default function BrandsPage() {
           </button>
         }
       />
-      <DataTable columns={columns} data={brands} keyExtractor={(b) => b.id} />
+      <div data-tour="brands-table">
+        <DataTable columns={columns} data={brands} keyExtractor={(b) => b.id} />
+      </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add Brand">
         <div className="space-y-3">
