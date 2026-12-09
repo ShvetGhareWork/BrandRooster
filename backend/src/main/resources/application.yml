@@ -1,5 +1,9 @@
 server:
   port: ${PORT:8080}
+  max-http-request-header-size: 16KB
+  error:
+    include-stacktrace: never
+    include-message: never
 
 spring:
   application:
@@ -24,9 +28,17 @@ spring:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  security:
+    # Set APP_JWT_SECRET (>=32 chars) in production; dev fallback is only for local testing
+    jwt-secret: ${APP_JWT_SECRET:dev-only-secret-key-change-in-production-32bytes!}
+    jwt-ttl-seconds: ${APP_JWT_TTL_SECONDS:900}
+    jwk-set-uri: ${OIDC_JWK_SET_URI:}
+    allow-demo-login: ${ALLOW_DEMO_LOGIN:true}
 
 springdoc:
   api-docs:
     path: /v3/api-docs
+    enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
     path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:true}

@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class RosterController {
     }
 
     @PostMapping("/rosters/generate")
+    @PreAuthorize("hasRole('OPS_MANAGER')")
     public RosterSummaryDto generate(@Valid @RequestBody GenerateRosterRequest req) {
         return rosterService.generateRoster(req.year(), req.month());
     }
@@ -56,6 +58,7 @@ public class RosterController {
     }
 
     @PostMapping("/rosters/{id}/entries/preview")
+    @PreAuthorize("hasAnyRole('OPS_MANAGER', 'POD_LEAD')")
     public EditEntryPreviewDto previewEditEntry(
             @PathVariable Long id,
             @Valid @RequestBody EditEntryRequest req
@@ -64,6 +67,7 @@ public class RosterController {
     }
 
     @PutMapping("/rosters/{id}/entries")
+    @PreAuthorize("hasAnyRole('OPS_MANAGER', 'POD_LEAD')")
     public List<ConflictDto> editEntry(
             @PathVariable Long id,
             @Valid @RequestBody EditEntryRequest req
@@ -72,6 +76,7 @@ public class RosterController {
     }
 
     @PostMapping("/rosters/{id}/changes/preview")
+    @PreAuthorize("hasAnyRole('OPS_MANAGER', 'POD_LEAD')")
     public ChangePreviewDto previewChange(
             @PathVariable Long id,
             @Valid @RequestBody ChangeRequest req
@@ -80,6 +85,7 @@ public class RosterController {
     }
 
     @PostMapping("/rosters/{id}/changes/apply")
+    @PreAuthorize("hasAnyRole('OPS_MANAGER', 'POD_LEAD')")
     public List<ConflictDto> applyChange(
             @PathVariable Long id,
             @Valid @RequestBody ChangeRequest req
@@ -93,6 +99,7 @@ public class RosterController {
     }
 
     @PostMapping("/rosters/{id}/publish")
+    @PreAuthorize("hasRole('OPS_MANAGER')")
     public RosterSummaryDto publish(
             @PathVariable Long id,
             @RequestBody(required = false) PublishRequest req

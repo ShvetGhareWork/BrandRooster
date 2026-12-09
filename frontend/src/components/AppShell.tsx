@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -12,12 +13,14 @@ import {
   GitBranch,
   LayoutDashboard,
   Link2,
+  LogOut,
+  ShieldCheck,
   Sparkles,
   Umbrella,
   Users,
   Zap,
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, clearAuthSession, getAuthSession, type AuthSession } from "@/lib/api";
 
 const MAIN_NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -39,14 +42,53 @@ const SETUP_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [email, setEmail] = useState("manager@roosterops.io");
+  const [role, setRole] = useState("OPS_MANAGER");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+
+  useEffect(() => {
+    const existing = getAuthSession();
+    setSession(existing);
+    if (!existing) {
+      setAuthModalOpen(true);
+    }
+  }, []);
+
   const { data: dashboard } = useQuery({
-    queryKey: ["dashboard", 2026, 12],
+    queryKey: ["dashboard", 2026, 12, session?.email],
     queryFn: () => api.getDashboard(2026, 12),
+    enabled: !!session,
     retry: false,
   });
 
   const conflictCount =
     (dashboard?.mandatoryConflicts ?? 0) + (dashboard?.preferenceWarnings ?? 0);
+
+  const handleLogin = async () => {
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      const s = await api.loginDemo(email, role);
+      setSession(s);
+      setAuthModalOpen(false);
+      queryClient.invalidateQueries();
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Authentication failed");
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    clearAuthSession();
+    setSession(null);
+    setAuthModalOpen(true);
+    queryClient.clear();
+  };
 
   return (
     <div className="min-h-screen flex bg-background text-on-background">
@@ -117,12 +159,101 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <div className="px-3 pt-4 border-t border-white/10 text-[12px] text-sidebar-muted">
-          Demo Period: <span className="text-on-sidebar font-medium tabular-nums">Dec 2026</span>
+        <div className="px-2 pt-4 border-t border-white/10 space-y-2.5">
+          <div className="text-[12px] text-sidebar-muted">
+            Demo Period: <span className="text-on-sidebar font-medium tabular-nums">Dec 2026</span>
+          </div>
+          {session ? (
+            <div className="flex items-center justify-between gap-2 bg-sidebar-active/70 px-2.5 py-2 rounded-sm">
+              <div className="min-w-0">
+                <div className="text-[12px] font-medium text-on-sidebar truncate">
+                  {session.email}
+                </div>
+                <div className="text-[10px] text-sidebar-muted uppercase tracking-wider">
+                  {session.roles.join(", ")}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                className="p-1 text-sidebar-muted hover:text-on-sidebar"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary text-on-primary text-[12px] font-medium"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Sign In
+            </button>
+          )}
         </div>
       </aside>
 
       <main className="flex-1 min-w-0 p-6 overflow-x-hidden">{children}</main>
+
+      {authModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-[420px] bg-surface border border-border rounded-[8px] p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-primary" />
+              <h2 className="text-[16px] font-semibold text-on-surface">
+                Sign In to Calm Ledger
+              </h2>
+            </div>
+            <p className="text-[13px] text-on-surface-muted">
+              Select a role to receive a short-lived signed JWT (15m TTL) for API access.
+            </p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[13px] font-medium mb-1">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-sm border border-border px-3 py-2 text-[14px]"
+                />
+              </div>
+              <div>
+                <label className="block text-[13px] font-medium mb-1">Role</label>
+                <select
+                  value={role}
+                  onChange={(e) => {
+                    const r = e.target.value;
+                    setRole(r);
+                    if (r === "OPS_MANAGER") setEmail("manager@roosterops.io");
+                    if (r === "POD_LEAD") setEmail("aarav.mehta@roosterops.io");
+                    if (r === "EMPLOYEE") setEmail("vikram.singh@roosterops.io");
+                  }}
+                  className="w-full rounded-sm border border-border px-3 py-2 text-[14px]"
+                >
+                  <option value="OPS_MANAGER">OPS_MANAGER (Full Access)</option>
+                  <option value="POD_LEAD">POD_LEAD (Roster Edits & Changes)</option>
+                  <option value="EMPLOYEE">EMPLOYEE (Read-Only + Leave Request)</option>
+                </select>
+              </div>
+              {authError && (
+                <div className="p-2.5 rounded-sm bg-gap text-on-gap text-[13px]">
+                  {authError}
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={handleLogin}
+                className="w-full py-2 rounded-sm bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-hover disabled:opacity-50"
+              >
+                {signingIn ? "Signing in..." : "Continue"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

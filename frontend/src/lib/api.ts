@@ -20,12 +20,41 @@ import type {
 } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+const TOKEN_KEY = "rooster_access_token";
+const USER_KEY = "rooster_auth_user";
+
+export interface AuthSession {
+  email: string;
+  roles: string[];
+  accessToken: string;
+}
+
+export function getAuthSession(): AuthSession | null {
+  if (typeof window === "undefined") return null;
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const rawUser = sessionStorage.getItem(USER_KEY);
+  if (!token || !rawUser) return null;
+  try {
+    const parsed = JSON.parse(rawUser);
+    return { email: parsed.email, roles: parsed.roles, accessToken: token };
+  } catch {
+    return null;
+  }
+}
+
+export function clearAuthSession() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const session = getAuthSession();
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {}),
       ...(options?.headers || {}),
     },
   });
@@ -44,6 +73,32 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  loginDemo: async (email: string, role: string): Promise<AuthSession> => {
+    const res = await request<{ accessToken: string; email: string; roles: string[] }>("/auth/token", {
+      method: "POST",
+      body: JSON.stringify({ email, role }),
+    });
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(TOKEN_KEY, res.accessToken);
+      sessionStorage.setItem(USER_KEY, JSON.stringify({ email: res.email, roles: res.roles }));
+    }
+    return { accessToken: res.accessToken, email: res.email, roles: res.roles };
+  },
+  downloadCsv: async (id: number) => {
+    const session = getAuthSession();
+    const res = await fetch(`${API_BASE}/rosters/${id}/export.csv`, {
+      headers: session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {},
+    });
+    if (!res.ok) throw new Error(`Export failed (${res.status})`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `roster-${id}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
   // Dashboard & Roster
   getDashboard: (year = 2026, month = 12) =>
     request<DashboardData>(`/dashboard?year=${year}&month=${month}`),

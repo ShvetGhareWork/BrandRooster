@@ -7,6 +7,8 @@ import com.rooster.engine.model.*;
 import com.rooster.engine.model.RosterInput.*;
 import com.rooster.repository.*;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -399,9 +401,9 @@ public class RosterService {
         for (Employee e : emps.values()) {
             if (!e.isActive()) continue;
             Pod pod = e.getPodId() != null ? pods.get(e.getPodId()) : null;
-            sb.append("\"").append(e.getName()).append("\",");
-            sb.append("\"").append(pod != null ? pod.getName() : "Unassigned").append("\",");
-            sb.append("\"").append(e.getRole()).append("\"");
+            sb.append(escapeCsvCell(e.getName())).append(",");
+            sb.append(escapeCsvCell(pod != null ? pod.getName() : "Unassigned")).append(",");
+            sb.append(escapeCsvCell(e.getRole()));
             Map<LocalDate, EntryStatus> empGrid = grid.getOrDefault(e.getId(), Map.of());
             for (int d = 1; d <= days; d++) {
                 EntryStatus st = empGrid.getOrDefault(ym.atDay(d), EntryStatus.WORKING);
@@ -585,10 +587,26 @@ public class RosterService {
         return c;
     }
 
-    private void logChange(Long rosterId, String who, String what, String before, String after) {
+    private String escapeCsvCell(String value) {
+        if (value == null) return "\"\"";
+        String s = value;
+        if (!s.isEmpty()) {
+            char first = s.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+                s = "'" + s;
+            }
+        }
+        return "\"" + s.replace("\"", "\"\"") + "\"";
+    }
+
+    private void logChange(Long rosterId, String fallbackWho, String what, String before, String after) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String actor = (auth != null && auth.isAuthenticated() && auth.getName() != null && !"anonymousUser".equals(auth.getName()))
+                ? auth.getName()
+                : fallbackWho;
         ChangeLog cl = new ChangeLog();
         cl.setRosterId(rosterId);
-        cl.setWho(who);
+        cl.setWho(actor);
         cl.setWhat(what);
         cl.setBeforeState(before);
         cl.setAfterState(after);

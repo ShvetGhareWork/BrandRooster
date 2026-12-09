@@ -81,13 +81,14 @@ export default function RosterPage() {
         actions={
           summary && (
             <>
-              <a
-                href={api.exportCsvUrl(summary.id)}
+              <button
+                type="button"
+                onClick={() => api.downloadCsv(summary.id)}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-border bg-surface text-[14px] font-medium hover:bg-surface-muted"
               >
                 <Download className="w-4 h-4" />
                 Export CSV
-              </a>
+              </button>
               <button
                 type="button"
                 onClick={() => {

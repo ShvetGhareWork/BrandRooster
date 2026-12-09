@@ -4,6 +4,7 @@ import com.rooster.engine.model.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -71,7 +72,7 @@ public class RosterDtos {
             @NotNull Long employeeId,
             @NotNull LocalDate date,
             @NotNull EntryStatus status,
-            String reason
+            @Size(max = 500) String reason
     ) {}
 
     public record EditEntryPreviewDto(
@@ -90,7 +91,7 @@ public class RosterDtos {
             @NotNull LocalDate startDate,
             @NotNull LocalDate endDate,
             @NotNull EntryStatus targetStatus,
-            String reason,
+            @Size(max = 500) String reason,
             Long coverEmployeeId
     ) {}
 
@@ -126,7 +127,7 @@ public class RosterDtos {
             OffsetDateTime createdAt
     ) {}
 
-    public record PublishRequest(String overrideReason) {}
+    public record PublishRequest(@Size(max = 500) String overrideReason) {}
 
     public record DashboardDto(
             RosterSummaryDto roster,
